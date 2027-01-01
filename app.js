@@ -78,6 +78,7 @@ for(const item of terms){
     ...(item.depth?.topics||[]).map(t=>[t.name,t.short,t.aliases,t.body].filter(Boolean).join(' ')),
     ...item.situations.map(s=>s.title+' '+(situationKeywords[s.id]||'')),...workAreas.map(a=>a.name),...item.clips.map(c=>c.search)]);
 }
+studyGuide.init();
 let activeArea=null,activeSituation=null,view='browse',galleryPage=1;
 const pageSize=9;
 const areaKeys=new Map(atlasAreas.map(a=>[a.id,new Set(a.groups.flatMap(g=>[...g.keys]))]));
@@ -86,7 +87,7 @@ for(const [i,group] of catalog.entries()){
   const option=element('option',group.ko);option.value=i;find('category').append(option);
 }
 find('summary').textContent=terms.length+'개 용어 · '+atlasSituations.length+'가지 작업 상황';
-for(const [value,label] of [['figure','엔진 자료'],['sound','소리 비교'],['exercise','직접 실험'],['case','조건 비교']]){
+for(const [value,label] of [['sources','사례·참고 원문'],['figure','엔진 자료'],['sound','소리 비교'],['exercise','직접 실험'],['case','조건 비교']]){
   const o=element('option',label);o.value=value;find('format').append(o);
 }
 function stopAudio(){document.querySelectorAll('#listening audio').forEach(a=>a.pause());}
@@ -108,7 +109,7 @@ function renderSound(){
 function clearFilters(){find('query').value='';find('category').value='';find('format').value=''}
 function hasFilters(){return Boolean(find('query').value.trim()||find('category').value||find('format').value)}
 function showSearchScope(){
-  const hint=activeSituation?'이 상황의 용어·기법·게임 검색':activeArea?'이 분야의 용어·기법·게임 검색':'용어·게임·세부 기법·작업 상황 검색';
+  const hint=activeSituation?'이 상황에서 단어 검색':activeArea?'이 분야에서 단어 검색':'용어·게임·키워드 검색  예) 구르기 무적';
   find('query').placeholder=hint;find('query').setAttribute('aria-label',hint);
 }
 function storeRoute(push=false){
@@ -116,6 +117,8 @@ function storeRoute(push=false){
   if(activeSituation)params.set('s',activeSituation.id);
   if(view==='results'){if(activeArea)params.set('a',activeArea.id);else params.set('all','1')}
   if(view==='results'&&mode)params.set('m',mode);
+  window.atlasLayout?.writeRoute(params);
+  if(view==='results'&&mode==='exercise')studyLab.write(params);
   if(view==='results'&&activeVariant&&(mode==='motion'||(mode==='video'&&video.dataset.index==='-1')))params.set('v',activeVariant.demo);
   if(view==='results'&&mode==='video'&&selected?.clips.length>1)params.set('clip',video.dataset.index);
   if(view==='results'&&mode==='figure'&&Number(find('engine-image').dataset.index)>0)params.set('img',find('engine-image').dataset.index);
@@ -146,13 +149,14 @@ function openGroup(group){
   activeSituation=group;activeArea=atlasAreas.find(a=>a.id===group.area);galleryPage=1;clearFilters();gallery(true);find('browse-heading').focus();
 }
 function matchingTerms(){
+  if(sentenceQuery(find('query').value))return [];
   const words=queryWords(find('query').value);
   const cat=find('category').value,type=find('format').value;
   const keys=activeSituation?.keys||(activeArea&&areaKeys.get(activeArea.id));
   const candidates=keys?[...keys].map(key=>termByKey.get(key)):terms;
   const filtered=candidates.filter(item=>(cat===''||item.category===Number(cat))&&
     (type!=='motion'||item.motion)&&(type!=='sound'||item.sound)&&(type!=='exercise'||item.exercise)&&
-    words.every(word=>hasWord(item.searchText,word))&&
+    (type!=='sources'||item.readings.length)&&words.every(word=>hasWord(item.searchText,word))&&
     (type!=='video'&&type!=='figure'||availableExample(item,type,matchingTopic(item))));
   if(words.length){
     const query=foldName(words.join(' ')),rank=item=>{
@@ -161,7 +165,12 @@ function matchingTerms(){
       if(words.length>1&&item.clips.some(c=>[c.game,c.english].some(game=>game&&
         (query===foldName(game)+names[0]||query===foldName(game)+names[1]||
          query===names[0]+foldName(game)||query===names[1]+foldName(game)))))return 0;
+      const priority=studyGuide.rank(item,query);
+      if(priority<.5)return priority;
       if(names.includes(query))return .5;
+      if(priority<1)return priority;
+      if(words.length>1&&item.clips.some(c=>words.some(word=>hasWord(gameSearchName(c),word)))&&
+        words.every(w=>hasWord(item.ko+' '+item.en.toLowerCase(),w)||item.clips.some(c=>hasWord(gameSearchName(c),w))))return .8;
       if(names.some(name=>name.startsWith(query)))return 1;
       if(names.some(name=>name.includes(query)))return 2;
       return matchingTopic(item)?3:4;
@@ -201,11 +210,14 @@ function gallery(push=false,focusKey=null){
     const empty=element('div','');empty.className='gallery-empty';const reset=element('button','모든 필터 지우기');
     reset.onclick=()=>{clearFilters();chooseArea('all')};empty.append(element('p','조건에 맞는 용어가 없습니다.'));
     const words=queryWords(find('query').value);
-    const similar=words.length?terms.filter(t=>words.every(w=>hasWord(t.searchText,w))).slice(0,4):[];
+    const sentence=sentenceQuery(find('query').value);
+    if(sentence)empty.querySelector('p').textContent='문장 대신 핵심 단어를 입력하세요. 예) 구르기 무적, 공격 선딜';
+    const similar=!sentence&&words.length?terms.filter(t=>words.every(w=>hasWord(t.searchText,w))).slice(0,4):[];
     if(similar.length){
       const group=element('div','');group.className='topic-links';group.append(element('span','가까운 용어'));
       for(const t of similar)group.append(depthAction(t.ko,()=>openRelated(t)));empty.append(group);
     }
+    if(!similar.length&&words.length)studyGuide.suggest(empty,words,sentence);
     empty.append(reset);section.append(empty)
   }
   const pages=find('gallery-pages');pages.replaceChildren();
@@ -236,7 +248,9 @@ function refresh(preferred=selected,push=false,preferredMode=null,variant=null,c
   select(filtered.includes(preferred)?preferred:filtered[0],false,push,preferredMode,variant,clip);
 }
 function select(item,scroll,push=false,preferredMode=null,variant=null,clip=null){
+  lastExercise=null;
   selected=item;find('detail').hidden=false;find('crumb').textContent=item.group.ko+'  /  '+item.group.en;
+  studyGuide.render(item);
   find('term').textContent=item.ko;find('english').textContent=item.en;
   find('tagline').textContent=item.tagline||'';find('tagline').hidden=!item.tagline;renderSpec(item);
   find('question').textContent=item.question;
@@ -259,6 +273,7 @@ function select(item,scroll,push=false,preferredMode=null,variant=null,clip=null
     node.append(element('i',String(i+1)),element('span',item.diagram[i]));story.append(node);
   });
   const choices=[...(item.sound?[['sound','소리 비교']]:[]),...(item.motion?[['motion','도형 애니메이션']]:[]),...(item.video?[['video',exampleTabLabel(item)]]:[]),...(item.exercise?[['exercise','직접 실험']]:[]),...(item.figure?[['figure','엔진 자료']]:[]),['case','조건 비교'],['story','단계 도해']];
+  if(item.readings.length)choices.splice(-2,0,['sources','사례·원문 '+item.readings.length]);
   choices.forEach(([id,name])=>{
     const b=element('button',name);b.dataset.mode=id;b.onclick=()=>{
       const paired=id==='video'&&mode==='motion'&&activeVariant?item.clips.findIndex(c=>c.asset===activeVariant.film):null;
@@ -271,11 +286,11 @@ function select(item,scroll,push=false,preferredMode=null,variant=null,clip=null
     const on=btn.dataset.key===item.key;btn.classList.toggle('active',on);if(on)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
     if(on){const box=find('list'),offset=btn.getBoundingClientRect().top-box.getBoundingClientRect().top;if(offset<0||offset+btn.offsetHeight>box.clientHeight)box.scrollTop+=offset}
   });
-  const requested=preferredMode||find('format').value||(match?.demo?'motion':item.openExample?'video':'');
+  const requested=preferredMode||find('format').value||(match?.demo?'motion':studyGuide.readingMatch(item)?'sources':item.openExample?'video':'');
   const clipIndex=clip!==null&&Number.isInteger(+clip)&&(item.clips[+clip]||(+clip===-1&&activeVariant&&!activeVariant.film))?+clip:null;
   show(choices.some(([key])=>key===requested)?requested:choices[0][0],clipIndex);
   storeRoute(push);
-  if(scroll&&innerWidth<=650)find('detail').scrollIntoView({block:'start'});
+  if(scroll)find('results').scrollIntoView({block:'start'});
 }
 function renderSpec(item){
   const box=find('spec'),text=find('spec-text');box.hidden=!item.spec;if(!item.spec)return;
@@ -283,22 +298,52 @@ function renderSpec(item){
   text.replaceChildren(...item.spec.split(/(D\d+|[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:m\/s²?|ms|%p?|fps|dB|kg|N·[sm]|MB|F|m|px)?)/).map((part,i)=>i%2?element('em',part):document.createTextNode(part)));
   find('spec-note').hidden=!/\d\s*(?:ms|%|초|프레임|픽셀|fps|개|회|칸|배|장|도|m\b|F\b|dB|원|점|명)/i.test(item.spec);find('spec-copy').textContent='복사';
 }
-let copyTimer=0;
-find('spec-copy').onclick=async()=>{
-  const button=find('spec-copy'),text=find('spec-text');let ok=false;
+async function copySpec(button){
+  const text=find('spec-text');let ok=false;
   try{await navigator.clipboard.writeText(text.textContent);ok=true}catch{}
   if(!ok){
     // file:// 처럼 클립보드 API가 막힌 곳에서는 글을 선택해 복사 명령으로 대신한다.
     const range=document.createRange(),selection=getSelection();range.selectNodeContents(text);selection.removeAllRanges();selection.addRange(range);
     try{ok=document.execCommand('copy')}catch{}selection.removeAllRanges();
   }
-  button.textContent=ok?'복사됨':'복사 실패';clearTimeout(copyTimer);copyTimer=setTimeout(()=>{button.textContent='복사'},1400);
+  button.textContent=ok?'복사됨':'복사 실패';clearTimeout(button.resetTimer);button.resetTimer=setTimeout(()=>{button.textContent=button.id==='study-copy'?'문장 복사':'복사'},1400);
+}
+for(const id of ['spec-copy','study-copy'])find(id).onclick=e=>copySpec(e.currentTarget);
+find('study-bible').onclick=()=>openBible(selected);
+for(const event of ['input','click'])find('exercise').addEventListener(event,e=>{
+  if(event==='click'&&!e.target.closest('button'))return;
+  if(event==='click')studyLab.action(e.target.closest('button'));
+  lastExercise=new URLSearchParams();studyLab.write(lastExercise);
+  studyLab.refresh();storeRoute();
+});
+find('tabs').addEventListener('keydown',e=>{
+  const buttons=[...find('tabs').querySelectorAll('button:not([hidden])')];
+  const i=buttons.indexOf(e.target);
+  if(i<0)return;
+  const pos={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:buttons.length-1}[e.key];
+  if(typeof pos!=='number')return;
+  e.preventDefault();const b=buttons[(pos+buttons.length)%buttons.length];
+  b.focus();if(b.dataset.mode)b.click();
+});
+find('jump-content').onclick=e=>{
+  e.preventDefault();
+  const target=find(!find('games').hidden?'game-query':view==='results'?'term':'browse-heading');
+  const dest=target.getClientRects().length?target:find('games-heading');
+  dest.tabIndex=dest.tabIndex<0?-1:dest.tabIndex;dest.focus();dest.scrollIntoView({block:'start'});
 };
+let lastExercise=null;
 function show(id,clipIndex=null){
+  displayMode(id,clipIndex);
+  studyLab.sync(id);
+  if(id==='exercise'&&lastExercise)studyLab.restore(lastExercise);
+  window.atlasLayout?.sync();
+}
+function displayMode(id,clipIndex){
   cancelAnimationFrame(frame);video.pause();stopAudio();mode=id;progress=reduced?compareStill.get(selected.en)||0:0;endHold=0;last=null;playing=!reduced;
   find('lab').hidden=id!=='motion'&&id!=='story';find('movie').hidden=id!=='video';
   find('figure').hidden=id!=='figure';find('listening').hidden=id!=='sound';
   find('exercise').hidden=id!=='exercise';
+  find('sources').hidden=id!=='sources';
   find('reading').hidden=id!=='story';find('contrast').hidden=id!=='case';
   find('lab').querySelector('.controls').hidden=id!=='motion';
   find('motion-note').hidden=id!=='motion';find('motion-note').textContent=motionNotes.get(selected.en)||'';
@@ -310,7 +355,7 @@ function show(id,clipIndex=null){
   if(id==='figure'){renderFigure(Number(find('engine-image').dataset.index)||0);return}
   if(id==='sound'){renderSound();return}
   if(id==='exercise'){renderExercise(find('exercise'),selected.exercise);return}
-  if(id==='case'||id==='story'){playing=false;return}
+  if(id==='case'||id==='story'||id==='sources'){playing=false;return}
   paint();if(playing)frame=requestAnimationFrame(tick);
 }
 function paint(){
@@ -426,7 +471,9 @@ find('query').onkeydown=e=>{
   if(e.key!=='Enter'||e.isComposing||view!=='browse')return;
   const title=find('gallery').querySelector('.card-title');if(!title)return;
   const query=find('query').value.trim().toLowerCase(),first=filtered[0];
-  if(filtered.length===1||[first.ko,first.en,...(first.aliases||[])].some(name=>name.toLowerCase()===query))title.click();else title.focus();
+  const folded=foldName(queryWords(query).join(' '));
+  const exact=filtered.filter(t=>t.names.includes(folded));
+  if(filtered.length===1||first.names.slice(0,2).includes(folded)||studyGuide.rank(first,folded)<.5||exact.length===1&&exact[0]===first)title.click();else title.focus();
 };
 function openRelated(item,situation=null){
   clearFilters();activeSituation=situation||null;activeArea=atlasAreas.find(area=>area.id===activeSituation?.area)||null;
@@ -458,7 +505,11 @@ function readRoute(){
     refresh(item,false,params.get('m'),params.get('v'),params.get('clip'));
     const img=Number(params.get('img'));
     if(mode==='figure'&&img>0&&selected.figure.frames[img]){renderFigure(img);storeRoute()}
-    if(innerWidth<=650)find('results').scrollIntoView({block:'start'});
+    if(view==='results'){
+      if(mode==='exercise')studyLab.restore(params);
+      if(window.atlasLayout)window.atlasLayout.restore(params);else window.atlasLayoutPending=params;
+      find('results').scrollIntoView({block:'start'});
+    }
   }else gallery();
 }
 window.addEventListener('hashchange',readRoute);

@@ -1,0 +1,131 @@
+/* 목록과 상세의 시작 위치를 모으고, 작은 화면에서는 검색 조건을 한 줄씩 읽을 수 있게 한다. */
+main {padding-top:20px}
+.intro {margin-bottom:16px}
+.view-switch,.finder {margin-bottom:16px}
+.finder .search,.search input,.workspace>* {min-width:0}
+.finder .search {max-width:none}
+.finder .filters {flex-shrink:0}
+.search:focus-within {outline:3px solid var(--accent);outline-offset:2px}
+.search input:focus-visible {outline:none}
+#list button:focus-visible,#areas button:focus-visible,#movie video:focus-visible,
+.preview-action:focus-visible,.preview-switch button:focus-visible {outline-offset:-3px}
+:is(#term,#browse-heading,#depth-heading,#tabs button,#pair-play,#spec-copy,#detail summary):focus-visible {
+  outline:3px solid #ee9515;outline-offset:2px
+}
+#tabs button,#detail summary,#term,#browse-heading {scroll-margin-block:16px}
+#results .workspace {grid-template-columns:minmax(216px,22%) minmax(0,1fr);gap:20px}
+#results .result-head {margin-bottom:12px}
+#detail {--gutter:24px;overflow-wrap:anywhere}
+#detail .detail-head {padding:16px var(--gutter) 14px}
+#detail h2#term {font-size:2rem;line-height:1.3;margin:2px 0}
+#detail #tagline,#detail #definition {margin-top:8px}
+#detail #definition {max-width:90ch}
+#tabs {padding:0 var(--gutter) 12px;gap:6px}
+#tabs button {min-height:36px}
+#tabs button:hover:not([aria-pressed=true]),#pair-play:hover {border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#tabs #pair-toggle {margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;font-weight:600}
+#pair-toggle::before {content:'';width:16px;height:12px;border:1.5px solid currentColor;border-radius:3px;background:linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+#pair-toggle[aria-pressed=false] {color:var(--accent);border-color:var(--accent)}
+#detail :is(#lab,#movie,#figure,#listening,#contrast,#exercise,#depth-panel) {margin-inline:var(--gutter)}
+#detail :is(#lab,#movie) {border-radius:8px}
+#detail :is(#motion-note,#reading) {padding:12px var(--gutter)}
+#atlas-notes {margin:0 var(--gutter) 20px}
+#atlas-notes :is(#mistake,#spec) {max-width:none;border-radius:8px}
+#atlas-notes #depth-jump {margin:10px 0 0;padding-inline:0;min-height:36px}
+#term-situations:empty,#motion-note:empty {display:none}
+#term-games a {white-space:normal}
+#clip-options {padding:4px 12px}
+#clip-options button,#clip-frames button {max-width:100%;font-size:.8125rem;line-height:1.45;text-align:left;word-break:keep-all}
+#clip-credit a {display:inline-block;max-width:100%;word-break:keep-all}
+#clip-status {color:var(--stage-warn)}
+#movie #clip-credit {font-size:.8125rem;line-height:1.65;color:var(--stage-ink-2)}
+#movie :is(video,img) {object-fit:contain}
+#movie video {max-height:min(420px,46vh)}
+#atlas-stages.paired,#pair-bar {display:grid;margin-inline:var(--gutter);align-items:start;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pair-bar {align-items:center;margin-bottom:8px;font-size:.875rem;color:var(--ink-2);grid-template-columns:1fr auto 1fr}
+#pair-bar strong:last-child {grid-column:3;text-align:right}
+#pair-play {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:4px 12px;min-width:138px;
+  border-radius:8px;color:var(--accent);background:var(--paper);border:1px solid var(--line-strong);font-weight:600}
+#detail .paired :is(#lab,#movie) {margin:0;min-width:0}
+#detail .paired #motion-note {padding:12px 0;font-size:.9375rem}
+#detail .paired #movie #clip-note {font-size:.9375rem}
+#detail .paired :is(#canvas,#movie video,#clip-image) {display:block;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:16/9}
+#detail .paired #variant-bar {padding:10px}
+#detail .paired #motion-variants {gap:6px}
+#detail .paired #motion-variants button {font-size:.8125rem;padding:5px 9px}
+#detail .paired #clip-options {flex-direction:column;flex-wrap:nowrap;gap:6px}
+#detail .paired #movie {margin-bottom:12px}
+#detail .paired #movie p {padding-inline:12px}
+
+/* 학습 도우미 안의 요소에만 적용한다. */
+#study-compare,#study-plan,#study-save {font-size:.9375rem;line-height:1.65;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+#study-compare {border-left:3px solid var(--accent);padding:0 12px;margin-top:12px;background:var(--inset)}
+#study-compare summary {font-size:.875rem;min-height:36px}
+#study-compare summary:hover {text-decoration:underline;text-underline-offset:3px}
+#study-compare .distinction {grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:4px 18px}
+#study-plan .study-path strong {font-size:.875rem}
+#study-plan .study-path strong:not(:first-child) {margin-left:4px}
+#study-save,#study-plan {margin:12px var(--gutter) 18px;padding-top:14px;border-top:1px solid var(--line)}
+#study-save:has(>#spec) {padding-top:0;border:0}
+#study-save>#spec {max-width:none;margin:0 0 8px;border-radius:8px}
+#study-save>#spec~:is(h3,#study-draft),#study-save #spec-copy {display:none}
+:is(#study-compare,#study-plan,#study-save) h3 {color:var(--ink);font-size:1rem;margin:10px 0 4px}
+:is(#study-compare,#study-plan,#study-save) h3:first-child {margin-top:0}
+:is(#study-compare,#study-plan,#study-save) p {margin:4px 0}
+:is(#study-compare,#study-plan,#study-save) a {font-size:.875rem;text-decoration:underline;text-underline-offset:3px;max-width:100%}
+:is(#study-compare,#study-plan,#study-save) button {
+  max-width:100%;margin:4px 6px 4px 0;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-strong);
+  font-size:.875rem;font-weight:600;color:var(--accent);background:var(--paper)
+}
+:is(#study-compare,#study-plan,#study-save) button:hover {background:var(--accent-soft)}
+:is(#study-compare,#study-plan,#study-save) button:disabled {color:var(--ink-3);background:var(--inset);cursor:default}
+
+@media(max-width:900px) {
+  #detail {--gutter:16px}
+  #results .workspace {grid-template-columns:196px minmax(0,1fr);gap:12px}
+  #detail #term {overflow-wrap:anywhere}
+  #tabs button {padding-inline:10px}
+  .finder .search input {text-overflow:ellipsis}
+}
+@media(max-width:700px) {
+  main {padding-top:14px}
+  .intro,.finder,.view-switch {margin-bottom:12px}
+  .finder .filters {flex-shrink:1}
+  .finder .filters select {min-height:42px}
+  #area-mobile,#situation-filter {width:100%;max-width:none;font-size:.875rem}
+  .library-head {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+  .library-head>div {flex-wrap:wrap}
+  .library-head h2 {font-size:1.125rem}
+  #detail .detail-head {padding-top:12px}
+  #detail h2#term {font-size:1.625rem}
+  #detail #tagline {font-size:1rem}
+  #detail #definition {font-size:.9375rem}
+  #tabs button,#detail :is(#study-save,#study-plan,#study-compare) button {min-height:40px}
+  #detail .controls {padding:8px;gap:6px}
+  #detail .controls button {min-height:38px}
+  #detail nav {padding:10px 12px;gap:8px;flex-wrap:wrap}
+  .result-head h2 {font-size:1.125rem}
+  #detail #exercise {padding:10px}
+  #detail .tuning label {padding-inline:6px;grid-template-columns:auto minmax(44px,1fr) 64px;gap:4px}
+}
+@media(max-width:650px) {
+  #results .workspace {grid-template-columns:minmax(0,1fr)}
+  #detail {--gutter:12px}
+  #term-situations button {padding-block:8px}
+}
+@media(max-width:420px) {
+  .finder .filters {display:grid;grid-template-columns:minmax(0,1fr)}
+  .finder .filters select {width:100%}
+  .finder .search {padding-inline:8px;gap:4px}
+  .finder .search input {font-size:.8125rem;padding-inline:0}
+  #more-filters {padding-inline:8px}
+  .intro h1 {font-size:1.75rem}
+}
+@media(max-width:365px) {
+  header {height:auto;min-height:48px;flex-wrap:wrap;gap:4px;padding-block:6px}
+  .atlas-tools {margin-left:auto}
+  .view-switch a {flex-wrap:wrap;row-gap:0}
+  #detail nav button {padding-inline:6px}
+  .finder .search {flex-basis:100%}
+  #more-filters {width:100%}
+}

@@ -17,8 +17,14 @@ const glossaryAliases={
   '11-1':['빛 산란','빛의 산란','light scattering'],
   '12-24':['밉맵','밉맵핑','mipmap','mipmaps','mipmapping'],'12-25':['이방성 필터링'],
 };
+// 문장 추론 없이 용어와 게임명, 짧은 단어 조합을 찾는다. 정식 영문 표제어에는 길이 제한을 두지 않는다.
+function sentenceQuery(value){
+  const q=value.trim();
+  return /[?？!！。]$|(?:인가요|나요|네요|해요|돼요|어요|아요|에요|예요|세요|죠|니다|니까|이란|뭐야|뭔가|무엇인가|알려줘|설명해|해야해|싶다|된다|한다|싶어|할까|왜이래|할까요)[.]*$/u.test(q)
+    || /(?:^|\s)(?:어떻게|어떤가|왜|뭐가|뭔지|뭐지|무엇이|뭐야|알려\s*줘|설명해\s*줘|what is|how (?:do|to|can)|why is)(?:\s|$)/i.test(q);
+}
 function queryWords(value){
-  const query=value.trim().toLowerCase().replace(/\s*(?:이란|이 뭔가요|가 뭔가요|이 뭐야|가 뭐야|이?란 무엇인가|란\?)\??$/u,'');
+  const query=value.trim().toLowerCase();
   const shortcuts={'롤':'리그오브레전드','lol':'리그오브레전드','옵치':'오버워치','슬더스2':'슬레이더스파이어2'};
   return query.split(/\s+/).filter(Boolean).map(w=>Object.hasOwn(shortcuts,w)?shortcuts[w]:w);
 }

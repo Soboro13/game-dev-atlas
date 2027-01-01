@@ -47,7 +47,7 @@ const gameCases=(()=>{
           clip,poster,watch:webUrl(c.watch),kind,mediaNote:legacy?'':text(c.mediaNote),archive,
           // pending: 실제 화면 자료를 아직 잇지 못한 사례. 설명·출처와 보관 도해만 있다.
           pending:!clip&&!(kind==='screenshot'&&poster)};
-        entry.search=searchIndex([raw.title,raw.english,term.ko,...term.aliases,term.en,term.group.ko,term.group.en,scene,body,entry.edition,
+        entry.search=searchIndex([raw.title,raw.english,term.ko,...term.aliases,...(window.atlasStudy?.[key]?.words||[]),term.en,term.group.ko,term.group.en,scene,body,entry.edition,
           evidenceKinds[entry.evidence]?.name||'',...refs.map(source=>source.label)]);
         byKey.set(key,entry);
       }
@@ -78,6 +78,7 @@ const gameCases=(()=>{
   const filtering=()=>Boolean(state.q.trim()||state.ev||state.media);
   function matching(game,anyField=false){
     const words=queryWords(state.q);
+    if(sentenceQuery(state.q))return [];
     return game.cases.filter(c=>(anyField||!state.field||c.term.category+1===state.field)&&(!state.ev||c.evidence===state.ev)&&(!state.media||(state.media==='diagram'?c.archive:c.kind===state.media))&&words.every(word=>hasWord(c.search,word)));
   }
   function hashFor(change={}){
@@ -145,6 +146,7 @@ const gameCases=(()=>{
       const facts=element('span',['기술 분야 '+game.fields+'개',game.observed&&'장면 확인 '+game.observed,game.documented&&'자료 확인 '+game.documented,game.clips&&'영상 '+game.clips,game.stills&&'스크린샷 '+game.stills].filter(Boolean).map(fact=>fact.replace(/ /g,'\u00a0')).join('\u00a0· '));
       item.className='game-card';item.setAttribute('role','listitem');body.className='game-card-body';
       english.className='game-english';english.lang='en';count.className='game-count';facts.className='game-facts';
+      if(game.english===game.title)english.hidden=true;
       body.append(element('strong',game.title),english,count,facts);a.append(coverBox(game,''),body);item.append(a);
       if(game.coverSource){const credit=outLink('대표 프레임 출처',game.coverSource);credit.className='game-credit';credit.setAttribute('aria-label',game.title+' 대표 프레임 출처');item.append(credit)}
       a.onclick=e=>{
@@ -220,7 +222,7 @@ const gameCases=(()=>{
   function emptyList(game,elsewhere){
     const box=element('div',''),links=element('div','');box.className='game-empty';links.className='topic-links';
     if(!game.cases.length){box.append(element('p','이 게임에서 확인된 사례가 아직 없습니다.'));return box}
-    box.append(element('p','조건에 맞는 사례가 없습니다.'));
+    box.append(element('p',sentenceQuery(state.q)?'문장 대신 용어 또는 장면의 핵심 단어를 입력하세요.':'조건에 맞는 사례가 없습니다.'));
     if(state.field&&elsewhere){const widen=element('button','모든 분야에서 '+elsewhere+'건 보기');widen.type='button';widen.onclick=()=>{setFilter({field:0},true);find('game-heading').focus()};links.append(widen)}
     for(const other of games.values()){
       const count=other===game?0:matching(other,true).length;if(!count)continue;
@@ -274,7 +276,8 @@ const gameCases=(()=>{
       if(row){find('game-list').querySelector('.case-row[tabindex="0"]').tabIndex=-1;row.tabIndex=0;row.focus({preventScroll:true});row.scrollIntoView({block:'center'})}else find('game-heading').focus();
     };
     head.className='case-head';crumb.className='case-crumb';title.id='case-term';title.tabIndex=-1;english.className='case-english';english.lang='en';
-    scene.className='case-scene';scene.append(element('span','장면'),element('strong',c.scene));const line=element('div',''),save=element('button','＋ 바이블에 담기');
+    scene.className='case-scene';scene.append(element('span','적용 장면'),element('strong',c.scene));const line=element('div',''),save=element('button','＋ 바이블에 담기');
+    if(c.evidence)scene.append(tag(evidenceKinds[c.evidence].name,c.evidence));
     line.className='bible-line';save.className='bible-action';save.setAttribute('aria-haspopup','dialog');
     save.onclick=()=>openBible(term,game,c);
     line.append(crumb,save);head.append(line,title,english,scene);

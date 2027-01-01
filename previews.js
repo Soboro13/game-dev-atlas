@@ -13,6 +13,7 @@ function preferredPreview(item){
   const filter=find('format').value;
   if(filter)return filter;
   if(matchingTopic(item)?.demo)return 'motion';
+  if(studyGuide.readingMatch(item))return 'sources';
   const query=find('query').value.trim().toLowerCase();
   if(!item.openExample&&item.motion&&!item.sound&&(query===item.ko.toLowerCase()||query===item.en.toLowerCase()))return 'motion';
   return item.video?'video':item.figure?'figure':item.sound?'sound':item.motion?'motion':'exercise';
@@ -88,6 +89,11 @@ function previewCard(item,open,override=null){
     audio.onended=stop;stage.append(wave,audio,buttons);
   }else if(kind==='exercise'){
     stage.classList.add('text-sample');renderExercise(stage,item.exercise);note=item.exercise.prompt;
+  }else if(kind==='sources'){
+    stage.classList.add('text-sample');
+    for(const ref of item.readings){
+      const p=element('p','');p.append(element('b',ref.game+' · '+ref.title),element('br',''),ref.note);stage.append(p);
+    }
   }else if(kind==='story'){
     stage.classList.add('text-sample');const steps=element('ol','');for(const line of item.diagram)steps.append(element('li',line));stage.append(steps);
   }else{
@@ -102,7 +108,7 @@ function previewCard(item,open,override=null){
       b.onclick=()=>{if(kind===id)return;stopPreviews();const replacement=previewCard(item,open,id);card.replaceWith(replacement);replacement.querySelector('.preview-switch [aria-pressed=true]').focus({preventScroll:true})};
       switcher.append(b);
     }meta.append(switcher);
-  }else meta.append(element('span',kind==='video'?typeName:previewKinds[kind]));
+  }else meta.append(element('span',kind==='video'?typeName:kind==='sources'?'사례·원문 '+item.readings.length:previewKinds[kind]));
   // 게임·엔진 이름은 무대 왼쪽 아래에 출처로 적는다. 꼬리표 줄에는 자료 유형과 분야만 남아 서로 밀어내지 않는다. 원문 분류는 형식 전환 버튼이 없을 때만 덧붙인다.
   if(credit){const by=element('span',credit);by.className='stage-credit';stage.append(by)}else if(!meta.querySelector('.preview-switch'))meta.append(element('span',source));
   const area=atlasAreas.find(a=>a.id===item.situations[0]?.area);

@@ -75,6 +75,7 @@ const openBible=(()=>{
   }
   function display(){
     names();inputs.forEach((input,i)=>input.value=current()[i]);links();
+    updateDraft();
     dialog.querySelector('.bible-body').scrollTop=0;
   }
   function create(values){
@@ -129,16 +130,45 @@ const openBible=(()=>{
       create(values);
     }catch{error('도감에서 내보낸 UTF-8 Markdown 파일인지, 제목과 항목 순서가 유지됐는지 확인하세요.')}
   };
+  function updateDraft(){
+    for(const [name,field] of [['rule',3],['check',4]]){
+      const value=source?.[name];
+      el(name).hidden=!value;
+      el(name).disabled=!!value&&inputs[field].value.includes(value);
+    }
+  }
+  for(const [name,field] of [['rule',3],['check',4]]){
+    el(name).onclick=()=>{
+      const input=inputs[field],value=source?.[name];
+      if(!value||input.value.includes(value))return;
+      input.value+=(input.value&&!input.value.endsWith('\n')?'\n':'')+value;
+      input.dispatchEvent(new Event('input'));
+      updateDraft();input.focus();input.setSelectionRange(input.value.length,input.value.length);
+    };
+    inputs[field].addEventListener('input',updateDraft);
+  }
   function open(term,game,entry){
     load();error();status(!blocked&&snapshot!==null);
     if(blocked)error('자동 저장이 중단됐습니다. 탭을 닫기 전에 MD로 내보내세요.');
     el('context').hidden=!term;
     source=null;
+    el('draft').hidden=true;
     if(term){
       const label=game?game.title+' · '+term.ko:term.ko+' ('+term.en+')';
       source={label,route:game?'#games/'+game.id+'/'+term.key:'#'+term.key};
       el('source').textContent=label;
       el('hint').textContent=entry?.scene||term.definition;
+      if(!game){
+        const recorded=studyLab.record();
+        const spec=recorded?.spec||term.spec;
+        const test=term.study?.test||term.question;
+        const prefix='- '+term.ko+' · ';
+        source.rule=spec?prefix+spec+' ('+source.route+')':'';
+        const result=recorded&&recorded.details!==spec?recorded.details:'';
+        source.check=test?prefix+test+(result?'\n  실험 기록 · '+result:''):'';
+        el('preview').textContent=[spec,test&&'검증 · '+test,result].filter(Boolean).join('\n');
+        el('draft').hidden=!spec&&!test;
+      }
     }
     display();dialog.showModal();
   }
