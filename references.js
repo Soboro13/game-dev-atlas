@@ -1,0 +1,37 @@
+/* Original engine illustrations from the Godot 4.5 manual. */
+const manual = 'https://docs.godotengine.org/en/4.5/tutorials/3d/';
+const figures = new Map();
+function figure(term,page,...frames){figures.set(term,{url:manual+page+'.html',frames});}
+const material='standard_material_3d',env='environment_and_post_processing',shadows='lights_and_shadows',aa='3d_antialiasing';
+figure('Roughness / metalness workflow',material,['spatial_material13.png','금속성','금속성 설정이 달라질 때 구 표면의 색과 주변 반사가 어떻게 달라지는지 보세요.'],['spatial_material14.png','거칠기','같은 조명에서 광택이 좁고 선명한 곳과 넓게 퍼진 곳을 비교하세요.']);
+figure('Normal mapping',material,['spatial_material16.png','법선 지도','빛을 받는 표면의 굴곡과 물체 바깥 윤곽을 따로 보세요. 법선 지도는 조명 계산에 쓰는 방향을 바꿉니다.']);
+figure('Emissive surfaces',material,['spatial_material15.png','발광 재질','그늘에서도 자체 색이 밝게 남는 부분을 보세요. 주변을 실제로 비추는지는 간접광 설정에 달려 있습니다.']);
+figure('Clear coat',material,['clearcoat_comparison.png','코팅층','바탕의 넓은 반사 위에 겹치는 작은 하이라이트를 찾으세요.']);
+figure('Anisotropy',material,['spatial_material18.png','이방성','왼쪽과 오른쪽 머리카락의 밝은 띠를 비교하세요. 재질의 방향축에 따라 하이라이트의 폭과 방향이 달라집니다.']);
+figure('Parallax occlusion mapping (POM)',material,['spatial_material20.png','높이 지도','홈이 깊어 보이는 부분을 보세요. 높이 지도를 따라 무늬를 조회한 결과입니다.']);
+figure('Subsurface scattering (SSS)',material,['spatial_material21.png','표면하 산란','빛을 직접 받은 영역과 그 주변에서 색이 부드럽게 퍼지는 부분을 비교하세요.']);
+figure('Refraction',material,['spatial_material23.png','굴절 재질','물체 경계를 지나면서 배경 무늬가 어긋나는 부분을 찾으세요.']);
+figure('Detail maps',material,['spatial_material24.png','보조 무늬','기본 벽돌 위의 초록 나선이 두 번째 텍스처입니다. 별도 무늬가 덮이는 범위와 아래 벽돌이 남는 부분을 비교하세요.']);
+figure('Triplanar mapping',material,['spatial_material25.png','세 축 투영','면의 방향이 바뀌는 모서리에서 벽돌 무늬가 어떻게 이어지는지 보세요.']);
+figure('Alpha testing vs alpha blending',material,['spatial_material12.png','알파 블렌딩과 시저','왼쪽은 중간 투명도가 남습니다. 오른쪽은 임계값을 기준으로 픽셀이 남거나 잘립니다.']);
+figure('Bent normals',material,['spatial_material_bentnormals.webp','벤트 노멀','환경광이 들어오는 방향을 표면에 반영한 결과를 살펴보세요.']);
+figure('Colour grading / LUT',env,['environment_adjustments_3d_lut_comparison.webp','색 조회표','같은 장면에서 오른쪽에 세피아 색 보정을 적용했습니다. 윤곽과 표면 색을 각각 비교하세요.']);
+figure('Depth of field / bokeh',env,['environment_dof_far.webp','먼 쪽 흐림','거리 경계를 기준으로 먼 물체의 윤곽이 어디서부터 흐려지는지 보세요.'],['environment_dof_near.webp','가까운 쪽 흐림','이번에는 가까운 물체의 윤곽을 확인하세요. 흐림의 기준은 초점 거리입니다.']);
+figure('Screen-space reflections (SSR)',env,['environment_ssr.webp','화면 공간 반사','표면 위에 비친 물체와 직접 보이는 물체의 위치를 맞춰 보세요. 이 캡처는 반사의 외관을 보여 줍니다.']);
+figure('Screen-space GI (SSGI)',env,['environment_ssil.webp','화면 공간 간접 조명','Godot의 SSIL 예시입니다. 인접한 밝은 표면에서 주변으로 옮겨 온 빛과 색을 살펴보세요.']);
+figure('Global illumination (GI)',env,['environment_sdfgi.webp','간접 조명','광원을 직접 마주 보지 않는 면에도 주변 표면에서 반사된 빛이 닿습니다.']);
+figure('Ambient occlusion (SSAO / GTAO / RTAO)',env,['environment_ssao2.webp','SSAO와 간접 조명','Godot에서 간접 조명과 SSAO를 함께 쓴 장면입니다. 아치의 접합부와 오목한 부분을 보세요. 이 캡처만으로 SSAO의 단독 기여를 측정할 수는 없습니다.']);
+figure('Bloom / glare',env,['environment_glow_bloom.webp','블룸','밝은 부분 주변으로 원래 윤곽을 넘어 번진 빛을 찾으세요.']);
+figure('Height fog',env,['environment_fog_depth_height.webp','깊이 안개와 높이 안개','거리에 따라 짙어지는 경우와 낮은 고도에 안개가 모이는 경우를 비교하세요.']);
+figure('Shadow bias / acne / peter-panning',shadows,['lights_and_shadows_acne.webp','자기 그림자','빛을 받는 표면에 반복되는 줄무늬를 확인하세요.'],['lights_and_shadows_peter_panning.webp','그림자 분리','물체가 닿은 곳과 그림자가 시작되는 곳 사이의 틈을 보세요.']);
+figure('PCF / PCSS soft shadows',shadows,['lights_and_shadows_pcss.webp','접촉 경화 그림자','가리는 물체 가까이와 멀리 떨어진 곳에서 반그림자의 폭을 비교하세요.']);
+figure('Cascaded shadow maps',shadows,['lights_and_shadows_pssm_explained.webp','시야 구간 분할','카메라 가까이와 멀리에 각각 다른 구간을 할당하는 구조를 보세요.']);
+figure('LOD (level of detail)','mesh_lod',['mesh_lod_comparison_shaded.png','표면','단순화했을 때도 유지되는 외곽 형태를 비교하세요.'],['mesh_lod_comparison_wireframe.png','와이어프레임','면을 나누는 선을 보면 모델마다 처리하는 삼각형 수가 다름을 알 수 있습니다.']);
+figure('Culling (frustum, occlusion, distance, small-object)','occlusion_culling',['occlusion_culling_disabled.png','가림 컬링 끔','와이어프레임에서는 벽 너머도 들여다볼 수 있습니다. 밝은 방의 문 왼쪽 벽 뒤에 빨간 공이 있습니다. 이 상태에서는 가려진 공의 삼각형까지 그립니다.'],['occlusion_culling_enabled.png','가림 컬링 켬','같은 위치의 와이어프레임을 보세요. 문 왼쪽 벽 뒤에 있던 빨간 공의 선이 사라집니다. 플레이어 시점에서는 원래 벽에 가려져 있던 공입니다.']);
+figure('Decals','using_decals',['decals_dirt.webp','오염 데칼','표면 위에 덧입힌 오염 자국의 위치와 경계를 보세요.']);
+figure('Volumetric fog / froxels','volumetric_fog',['volumetric_fog_lighting.png','체적 조명','물체 표면 사이의 빈 공간에서도 빛이 보이는 구간을 확인하세요.']);
+figure('MSAA / FXAA / SMAA',aa,['antialiasing_none_scaled.webp','끄기','가느다란 윤곽의 계단 모양을 기준으로 삼으세요.'],['antialiasing_msaa_4x.webp','MSAA 4×','같은 경계의 커버리지를 여러 표본으로 계산합니다.'],['antialiasing_fxaa.webp','FXAA','완성된 영상에서 경계를 찾아 부드럽게 합니다.'],['antialiasing_smaa.webp','SMAA','경계 패턴을 이용해 다듬은 윤곽을 비교하세요.']);
+figure('TAA (temporal anti-aliasing)',aa,['antialiasing_none_scaled.webp','끄기','대각선 윤곽을 기준으로 보세요.'],['antialiasing_taa.webp','TAA','프레임 간 표본을 합친 결과의 윤곽을 보세요. 움직일 때의 잔상은 이 정지 화면에서 판별할 수 없습니다.']);
+figure('Dynamic resolution / upscaling','resolution_scaling',['resolution_scaling_bilinear_0.5.png','선형 확대','절반 내부 해상도의 장면을 출력 크기로 단순 확대했습니다.'],['resolution_scaling_fsr2_0.5.webp','시간적 복원','같은 배율에서 이전 프레임 정보도 활용한 결과를 비교하세요.']);
+figure('TAAU / temporal upscaling','resolution_scaling',['resolution_scaling_bilinear_0.5.png','선형 확대','작은 입력을 단순 확대할 때 가는 물체의 경계를 확인하세요.'],['resolution_scaling_fsr2_0.5.webp','시간적 업스케일링','FSR 2는 시간적 업스케일링의 한 사례입니다. 이전 프레임 정보도 함께 씁니다.']);
+figure('Variable rate shading (VRS)','variable_rate_shading',['variable_rate_shading_untextured_disabled.webp','VRS 끔','표면을 같은 셰이딩 빈도로 계산한 장면입니다.'],['variable_rate_shading_untextured_enabled.webp','VRS 켬','영역별 셰이딩 빈도가 달라질 때 경계와 음영을 비교하세요.']);

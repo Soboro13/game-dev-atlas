@@ -1,0 +1,46 @@
+.atlas-tools,.bible-row,.bible-line,.bible-heading,.bible-footer,#bible-context,#bible-links{display:flex;align-items:center;gap:10px}
+.atlas-tools{gap:20px}
+.bible-action,#bible button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--paper);color:var(--ink-2);border:1px solid var(--line-strong);border-radius:8px;min-height:36px;padding:6px 12px;line-height:1.5;font-family:inherit;font-size:.875rem;font-weight:600;white-space:nowrap}
+.bible-action:hover,#bible button:hover{background:var(--hover)}
+.bible-action{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.bible-line{justify-content:space-between;flex-wrap:wrap;gap:4px}
+.bible-line .bible-action{font-size:.8125rem;min-height:32px;padding:4px 10px}
+#bible{color:var(--ink);background:var(--paper);border:none;border-radius:16px;padding:0;width:min(880px,96vw);max-width:96vw;max-height:92dvh;box-shadow:0 20px 80px #10182826}
+#bible[open]{display:flex;flex-direction:column}
+#bible::backdrop{background:#11182770}
+body:has(#bible[open]){overflow:hidden}
+.bible-heading,.bible-footer{flex:none;justify-content:space-between;padding:16px 26px}
+.bible-heading{border-bottom:1px solid var(--line)}
+.bible-heading h2{font-size:1.375rem;letter-spacing:-.02em;margin:0;white-space:nowrap}
+#bible-close{border:0!important;font-size:1.5rem!important;line-height:1!important;padding:0!important;width:36px}
+.bible-body{padding:20px 26px 24px;overflow:auto;overscroll-behavior:contain}
+.bible-row{flex-wrap:wrap;margin-bottom:18px}
+#bible select,#bible input,#bible textarea{font-family:inherit;color:var(--ink);font-size:.9375rem;line-height:1.6;font-weight:400;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%;min-width:0}
+#bible select{background:var(--inset);flex:1;min-width:130px;padding:6px 10px;font-size:.875rem}
+#bible textarea{display:block;resize:vertical;min-height:67px;field-sizing:content;max-height:45vh}
+#bible textarea::placeholder{color:var(--ink-3)}
+#bible :is(input,textarea):focus{outline:2px solid var(--accent);outline-offset:0}
+.bible-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.bible-grid label{display:flex;flex-direction:column;font-size:.875rem;font-weight:700;gap:6px}
+.bible-grid label:nth-child(-n+2){grid-column:1/-1}
+.bible-footer{border-top:1px solid var(--line);font-size:.8125rem;color:var(--ink-3)}
+#bible #bible-export{color:var(--on-accent);background:var(--accent);min-height:42px;padding-inline:18px}
+#bible-status{font-weight:600;color:var(--ink-2)}
+#bible [role=alert]{font-size:.875rem;color:#ae3424;margin-top:4px}
+#bible-context{padding:12px 16px;background:var(--accent-soft);border-radius:10px;justify-content:space-between;margin-bottom:16px;font-size:.875rem;overflow-wrap:anywhere}
+#bible-context strong{display:block;color:var(--accent)}
+#bible-context button:disabled{color:var(--ink-3);cursor:default}
+#bible-links{flex-wrap:wrap;gap:6px;margin-top:8px}#bible-links:empty{display:none}
+#bible-links a{background:var(--accent-soft);font-size:.8125rem;padding:4px 10px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .atlas-tools{gap:10px}.atlas-tools a,.atlas-tools button{font-size:.75rem}.atlas-tools button{padding:4px 8px}
+ #bible{max-height:96dvh;border-radius:12px}
+ .bible-heading,.bible-footer{padding:10px 14px}.bible-heading h2{font-size:1.125rem}
+ .bible-body{padding:14px}.bible-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .bible-row{gap:8px;margin-bottom:14px}#bible select{flex-basis:100%}
+ #bible :is(input,textarea){font-size:1rem}
+ #bible-context{padding:10px;flex-wrap:wrap}.bible-footer{font-size:.75rem;word-break:keep-all}
+ #bible #bible-export{padding-inline:12px}
+}
+@media(max-width:380px){.atlas-tools svg{display:none}header .brand{gap:6px;font-size:.875rem}.atlas-tools{gap:6px}}
+@media(max-width:345px){.view-switch a{padding-inline:3px;gap:4px}}

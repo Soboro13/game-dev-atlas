@@ -1,0 +1,179 @@
+/* 대표 적용 사례: 보기 전환 탭, 게임 선택, 사례 목록과 상세 */
+.view-switch{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.view-switch a{display:flex;align-items:center;gap:8px;margin-bottom:-1px;padding:12px 20px 12px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;color:var(--ink-2)}
+.view-switch a:hover{background:var(--hover);text-decoration:none}
+.view-switch b{font-size:1rem;letter-spacing:0;white-space:nowrap}
+.view-switch small{font-size:.75rem;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.view-switch a[aria-current=page]{background:var(--paper);border-color:var(--line);color:var(--ink);box-shadow:inset 0 3px var(--accent)}
+#view-games-covers{display:flex;padding-left:8px}
+#view-games-covers img{width:30px;height:20px;margin-left:-8px;object-fit:cover;border:1px solid var(--paper);border-radius:4px;background:var(--stage)}
+
+/* 게임 모드에서만 양옆 여백을 줄인다. 넓어진 폭은 목록과 사례 본문에 나누되, 본문 한 줄은 .case-text 의 상한에서 멈춘다. */
+body.games-mode main{max-width:1700px;padding-inline:clamp(12px,2.4vw,48px)}
+#games{scroll-margin-top:10px}
+#games-intro{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin:0 0 16px}
+#games-intro h2{margin:0;font-size:1.5rem;letter-spacing:-.01em;line-height:1.35}
+#games-lead{margin:0;font-size:.875rem;color:var(--ink-3);word-break:keep-all}
+#game-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.game-card{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.game-card>a:first-child{flex:1;display:flex;flex-direction:column;color:inherit}
+.game-card>a:first-child:hover{text-decoration:none;background:var(--hover)}
+.game-card>a:first-child:focus-visible{outline-offset:-3px}
+.game-cover{display:block;aspect-ratio:16/9;background:var(--stage);overflow:hidden}
+.game-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.game-cover.missing{display:grid;place-items:center;padding:8px;text-align:center;color:var(--stage-ink-2);font:500 .75rem/1.4 Consolas,monospace;overflow-wrap:anywhere}
+.game-card-body{display:grid;gap:2px;padding:12px 16px 12px;min-width:0}
+.game-card strong{font-size:1.125rem;letter-spacing:0;line-height:1.38;color:var(--ink)}
+.game-english{font:.75rem/1.45 Consolas,monospace;color:var(--ink-3);overflow-wrap:anywhere}
+.game-count{margin-top:8px;font-size:.875rem;font-weight:500;color:var(--accent)}
+.game-facts{font-size:.75rem;line-height:1.55;color:var(--ink-3);word-break:keep-all}
+.game-credit{padding:0 16px 12px;font-size:.75rem}
+#game-picker.is-strip{gap:8px;margin-bottom:16px}
+.is-strip .game-card>a:first-child{flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 8px}
+.is-strip .game-cover{flex:none;width:78px;border-radius:4px}
+.is-strip .game-cover.missing{font-size:0}
+.is-strip .game-card-body{padding:0;gap:0}
+.is-strip .game-card strong{font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-strip .game-english,.is-strip .game-facts,.is-strip .game-credit{display:none}
+.is-strip .game-count{margin:0;font-size:.75rem;font-weight:500;color:var(--ink-3)}
+.is-strip .game-card.current{background:var(--accent);border-color:var(--accent)}
+.is-strip .game-card.current>a:first-child:hover{background:var(--accent)}
+.is-strip .game-card.current strong,.is-strip .game-card.current .game-count{color:var(--on-accent)}
+
+.game-layout{display:grid;grid-template-columns:minmax(168px,196px) clamp(320px,27vw,450px) minmax(0,1fr);gap:20px;align-items:start}
+.game-rail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:12px 8px;background:var(--rail);border:1px solid var(--line);border-radius:12px;scrollbar-width:thin}
+.game-rail h2{font-size:.875rem;color:var(--ink-3);margin:0 12px 8px}
+#game-fields{display:grid;gap:2px}
+#game-fields button{border:0;border-radius:4px;background:transparent;text-align:left;display:flex;align-items:baseline;justify-content:space-between;gap:4px;color:var(--ink-2);padding:8px 12px;font-weight:500;font-size:.875rem}
+#game-fields button:hover:enabled:not([aria-pressed=true]){background:var(--hover)}#game-fields button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#game-fields button:disabled{opacity:.45;cursor:default}
+#game-fields small{font:500 .75rem Consolas,monospace}
+.game-list-col{top:12px;max-height:calc(100vh - 24px);min-width:0}
+.game-list-head{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;padding:16px 16px 0}
+.game-list-head h2{margin:0;font-size:1.125rem;letter-spacing:0;line-height:1.4}
+#game-count{font-size:.75rem;color:var(--ink-3)}
+.game-finder{display:grid;gap:8px;padding:12px 12px 12px;border-bottom:1px solid var(--line)}
+.game-finder .search{min-height:40px}
+.game-filters{display:flex;gap:8px 8px;align-items:center;flex-wrap:wrap}
+.game-filters select{min-width:0;max-width:100%;min-height:36px;border:1px solid var(--line-strong);border-radius:8px;color:var(--ink-2);background:var(--paper);font-size:.75rem;padding:8px 8px;text-overflow:ellipsis}
+#game-field{display:none}
+.game-filters label{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:.875rem;color:var(--ink-2);white-space:nowrap}
+.game-filters input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+#game-list{flex:1;min-height:152px;overflow:auto;scrollbar-width:thin}
+#game-list h3{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:8px 16px;background:var(--inset);border-bottom:1px solid var(--line);font-size:.75rem;color:var(--ink-3)}
+#game-list h3 small{font:500 .75rem Consolas,monospace}
+#game-list ul{list-style:none;margin:0;padding:0}
+.case-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 12px;padding:12px 16px;border-bottom:1px solid var(--line-soft);color:inherit}
+.case-row:hover{background:var(--hover);text-decoration:none}
+.case-row:focus-visible{outline-offset:-3px}
+.case-row[aria-current=true]{background:var(--accent-soft);box-shadow:inset 4px 0 var(--accent)}
+.case-row-main{display:contents}
+.case-row strong{grid-area:1/1;min-width:0;font-size:.875rem;letter-spacing:0;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+/* 장면 설명은 행 전체 폭을 쓴다. 둘째 줄에 한두 낱말만 남지 않게 줄 길이를 고르게 나눈다. */
+.case-row-scene{grid-area:2/1/3/-1;text-wrap:pretty;font-size:.75rem;line-height:1.5;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.case-row-tags{grid-area:1/2;display:flex;align-items:center;gap:4px;padding-top:2px}
+.tag{display:inline-block;border:1px solid transparent;border-radius:4px;padding:0 8px;font-size:.75rem;font-weight:500;line-height:1.5;white-space:nowrap}
+.tag-observed{background:var(--accent-soft);border-color:var(--line-strong);color:var(--accent)}.tag-documented{background:var(--chip);border-color:var(--line-strong);color:var(--ink-2)}
+.tag-play{background:var(--accent);color:var(--on-accent)}.tag-play::before{content:'';display:inline-block;width:6px;height:8px;margin-right:4px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}.tag-still{background:var(--inset);border-color:var(--line);color:var(--ink-3)}
+.tag-pending{background:#fff3cf;border-color:#dcc27a;color:#5a4300}
+.game-empty{padding:32px 20px;text-align:center;color:var(--ink-3);font-size:.875rem}
+.game-empty p{margin:0 0 12px}.game-empty .topic-links{justify-content:center}
+.game-empty>button{border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);padding:8px 12px;color:var(--accent);font-size:.875rem;font-weight:500}
+
+#game-case{min-width:0;scroll-margin-top:10px}
+.case-back{display:inline-flex;align-items:center;min-height:32px;margin:12px 0 0 24px;font-size:.875rem;font-weight:500}
+.case-head{padding:20px 24px 12px}.case-back+.case-head{padding-top:4px}
+.case-crumb{color:var(--accent);font-size:.875rem;font-weight:500}
+.case-head h2{margin:4px 0 0;font-size:2rem;letter-spacing:-.02em;line-height:1.28;overflow-wrap:anywhere}
+.case-head h2:focus-visible{outline:3px solid #ee9515;outline-offset:3px}
+.case-english{font:.875rem/1.5 Consolas,monospace;color:var(--ink-3);overflow-wrap:anywhere}
+.case-head p{margin:12px 0 0;font-size:.875rem;color:var(--ink-2)}
+.case-head .case-scene{display:flex;align-items:baseline;gap:8px;margin:16px 0 0;max-width:46em;font-size:1rem;line-height:1.55;color:var(--ink)}
+.case-scene span{flex:none;border-radius:4px;background:var(--accent);color:var(--on-accent);padding:1px 8px;font-size:.75rem;font-weight:500}
+.case-scene strong{min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.case-media{margin:4px 20px 0;border-radius:4px;overflow:hidden;background:var(--stage)}
+.case-media video{display:block;width:100%;aspect-ratio:16/9;max-height:56vh;object-fit:contain;background:var(--stage)}
+/* 정지 화면은 원본 비율 그대로 둔다. 메뉴 글자를 읽어야 해서 영상보다 조금 더 크게 허용한다. */
+.case-media img{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;background:var(--stage)}
+.case-media figcaption{word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}
+.case-zoom{white-space:nowrap;color:var(--stage-ink);font-weight:500}
+.case-pending{margin:4px 20px 0;padding:12px 16px;border:1px solid #dcc27a;border-left-width:4px;border-radius:4px;background:#fff8e2;color:#5a4300}
+.case-pending strong{display:block;font-size:.875rem}
+.case-pending p{margin:4px 0 0;max-width:50em;font-size:.875rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+/* 보관 도해: 사례 설명 뒤에 접어 둔다. 실제 자료와 헷갈리지 않게 점선 테와 노란 표지로 구분한다. */
+.case-archive{margin:16px 20px 0;border:1px dashed var(--line-strong);border-radius:4px;background:var(--inset)}
+.case-archive summary{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:12px 16px;cursor:pointer;font-size:.875rem;color:var(--ink-2)}
+.case-archive summary::before{content:'→';flex:none;display:inline-block;color:var(--ink-2);transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.case-archive[open] summary::before{transform:rotate(90deg)}
+.case-archive summary::-webkit-details-marker{display:none}
+.case-archive summary{list-style:none}
+.case-archive summary strong{color:var(--ink-2)}
+.case-archive summary span{font-size:.75rem;word-break:keep-all}
+.case-archive summary:focus-visible{outline:3px solid #ee9515;outline-offset:2px;border-radius:4px}
+.case-archive .case-media{margin:0 12px 12px;max-width:760px}
+.case-media figcaption{padding:8px 16px;font-size:.75rem;color:var(--stage-ink-2)}
+.case-media[data-kind=diagram] figcaption strong{color:var(--stage-warn)}
+.case-media .case-error{margin-bottom:12px}
+.case-error dt:first-child,.case-error dt:first-child+dd{grid-column:1/-1}
+.case-error dt:first-child{padding-bottom:0}.case-error dt:first-child+dd{border-top:0;padding-top:4px}
+.case-error button{margin-left:0}
+/* 본문 한 줄은 한글 46~48자 안팎에서 멈춘다. 사례 칸이 더 넓어져도 줄을 끝까지 늘이지 않는다. */
+.case-text{margin:0;padding:16px 24px 2px;max-width:calc(46em + 48px);font-size:1rem;line-height:1.78;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.case-text+.case-text{padding-top:12px}
+.case-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:16px 20px 0;padding:4px 16px;background:var(--inset);border:1px solid var(--line);border-radius:4px}
+.case-facts dt,.case-facts dd{margin:0;padding:8px 0;border-top:1px solid var(--line-soft);font-size:.875rem;line-height:1.6}
+.case-facts dt:first-of-type,.case-facts dt:first-of-type+dd{border-top:0}
+.case-facts dt{padding-right:16px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.case-facts dd{color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+.case-facts ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.case-facts button{margin-left:4px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);padding:4px 8px;color:var(--accent);font-size:.75rem;font-weight:500}
+.case-term-box{margin:16px 20px 20px;padding:16px 16px;border:1px solid var(--line);border-radius:4px}
+.case-term-box h3{margin:0 0 8px;font-size:.75rem;color:var(--ink-3)}
+.case-term-box p{max-width:50em;margin:0 0 12px;font-size:.875rem;line-height:1.65;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+.case-term-box .topic-links{margin:0}
+#case-nav span{font-size:.75rem;color:var(--ink-3)}
+.game-overview figure{margin:0;background:var(--stage)}
+.game-overview .game-cover{aspect-ratio:auto;height:clamp(172px,32vh,300px)}
+.game-overview .game-cover img{object-fit:contain}
+.game-overview .case-head h2{font-size:1.5rem}
+.game-overview figcaption{padding:8px 16px;font-size:.75rem;color:var(--stage-ink-2)}.game-overview figcaption a{color:var(--stage-ink)}
+.game-overview .case-facts{margin-bottom:20px}
+
+#term-games{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap}
+#term-games::before{content:'게임 적용 사례';font-size:.75rem;font-weight:500;color:var(--ink-3);align-self:center;margin-right:4px}
+#term-games a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;border-radius:4px;border:1px solid var(--line-strong);background:var(--chip);color:var(--accent);font-size:.75rem}
+#term-games a:hover{border-color:var(--accent);text-decoration:none}
+
+@media(max-width:1120px){
+  .game-layout{grid-template-columns:minmax(250px,36%) minmax(0,1fr);gap:16px}
+  .game-rail{display:none}#game-field{display:block}
+  #game-picker.is-landing{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #game-picker.is-strip .game-cover{width:56px}
+}
+@media(max-width:700px){
+  .view-switch{margin-bottom:16px}
+  .view-switch a{flex:1;justify-content:center;gap:8px;padding:8px 8px 12px}
+  .view-switch b{font-size:.875rem}
+  #view-games-covers{display:none}
+  #games-intro{margin-bottom:12px}
+  #game-picker{gap:8px}
+  .game-card-body{padding:8px 12px 12px}.game-card strong{font-size:1rem}.game-credit{padding:0 12px 8px}
+  #game-picker.is-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  #game-picker.is-strip .game-cover{width:44px}
+  .is-strip .game-card>a:first-child{min-height:44px;gap:8px;padding:4px 8px 4px 4px}
+  .game-layout{display:block}
+  .game-list-col{position:static;max-height:none}
+  #game-list{overflow:visible;min-height:0}#game-list h3{position:static}
+  .game-filters select{flex:1 1 128px;min-height:40px}.game-filters label{min-height:40px}
+  .case-row{padding:12px 16px;min-height:48px}
+  #games[data-pane=list] #game-case,#games[data-pane=case] #game-picker,#games[data-pane=case] .game-list-col{display:none}
+  .case-back{display:flex;min-height:44px;margin:0;padding:0 16px;border-bottom:1px solid var(--line);font-size:.875rem}
+  .case-head,.case-back+.case-head{padding:16px 16px 12px}.case-text{padding:16px 16px 2px;font-size:1rem}.case-text+.case-text{padding-top:8px}
+  .case-media,.case-pending{margin:4px 12px 0}.case-archive{margin:16px 12px 0}.case-archive .case-media{margin:0 8px 8px}.case-archive summary{min-height:44px;align-items:center}
+  .case-media{margin:4px 12px 0}.case-facts{margin:12px 12px 0;padding:4px 12px}.case-term-box{margin:16px 12px 16px;padding:12px 12px}
+  .case-facts dt{padding-right:12px}
+  #case-nav button,.case-term-box .topic-links a,.game-empty>button{min-height:40px}
+  #term-games a{padding:8px 8px}
+  .game-overview .case-facts{margin-bottom:16px}
+}
+@media(max-width:360px){#game-picker.is-strip .game-cover{display:none}.is-strip .game-card>a:first-child{padding-left:12px}}

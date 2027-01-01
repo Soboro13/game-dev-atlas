@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>게임 개발 용어 도감 · Dev Atlas</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="lessons.css"><link rel="stylesheet" href="browse.css"><link rel="stylesheet" href="game-cases.css"><link rel="stylesheet" href="bible.css"></head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 3h10L3 13z" fill="currentColor"/><rect x="3" y="3" width="10" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>Dev Atlas</div><div class="atlas-tools"><button type="button" id="bible-open" class="bible-action" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4Q5 2 1 3v10q4-1 7 1 3-2 7-1V3q-4-1-7 1v10"/></svg>게임 바이블</button><a href="https://x.com/ziwenxu_/status/2129076297951322265" target="_blank" rel="noreferrer">초기 목록 원문 ↗</a></div></header>
+<main><div class="intro"><h1>게임 개발 용어 도감</h1><p id="summary"></p></div>
+<div class="view-switch" role="navigation" aria-label="도감 보기"><a id="view-terms" href="#browse/all" aria-current="page"><b>용어 미리보기</b><small id="view-terms-count"></small></a><a id="view-games" href="#games"><b>대표 적용 사례</b><span id="view-games-covers" aria-hidden="true"></span><small id="view-games-count"></small></a></div>
+<section class="finder" aria-label="검색 및 예시 필터"><label class="search"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.25" cy="7.25" r="4.5"/><path d="m10.6 10.6 3.15 3.15"/></svg><input id="query" type="search" aria-label="용어·세부 기법·게임·상황 검색" placeholder="용어 또는 작업 상황 검색"></label>
+<button id="more-filters" type="button" aria-expanded="false" aria-controls="format-filters">분류·예시</button><div id="format-filters" class="filters"><select id="category" aria-label="기술 분야"><option value="">모든 기술 분야</option></select><select id="format" aria-label="예시 유형"><option value="">모든 예시</option><option value="motion">도형 애니메이션</option><option value="story">단계 도해</option><option value="video">게임 예시</option></select></div></section>
+<section id="browse" aria-labelledby="browse-heading">
+<div class="library-layout"><section class="library-rail" aria-label="작업 분야"><h2>작업 분야</h2><div id="areas"></div><select id="area-mobile" aria-label="작업 분야 선택"></select></section>
+<div class="library-main"><div class="library-head"><div><h2 id="browse-heading" tabindex="-1">용어 미리보기</h2><span id="gallery-count" aria-live="polite"></span></div><select id="situation-filter" aria-label="작업 상황"></select></div>
+<div id="gallery"></div><div id="gallery-pages" aria-label="미리보기 페이지"></div></div></div>
+</section>
+<section id="games" aria-label="대표 적용 사례" hidden>
+<div id="games-intro"><h2 id="games-heading">대표 적용 사례</h2><p id="games-lead"></p></div>
+<div id="game-picker" role="list" aria-label="게임 선택"></div>
+<div id="game-view" hidden><div class="game-layout">
+<section class="game-rail" aria-label="기술 분야"><h2>기술 분야</h2><div id="game-fields"></div></section>
+<aside class="game-list-col" aria-label="확인된 용어 목록"><div class="game-list-head"><h2 id="game-heading" tabindex="-1"></h2><span id="game-count" aria-live="polite"></span></div>
+<div class="game-finder"><label class="search"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.25" cy="7.25" r="4.5"/><path d="m10.6 10.6 3.15 3.15"/></svg><input id="game-query" type="search"></label>
+<div class="game-filters"><select id="game-field" aria-label="기술 분야"></select><select id="game-evidence" aria-label="근거 유형"></select><select id="game-media" aria-label="자료 유형"></select></div></div>
+<div id="game-list"></div></aside>
+<article id="game-case" aria-label="사례 상세"></article>
+</div></div>
+</section>
+<section id="results" hidden><div class="result-head"><button id="choose-situation">← 미리보기 목록</button><h2 id="result-title" tabindex="-1"></h2><button id="widen" hidden>전체 용어에서 찾기</button></div>
+<div class="workspace">
+<article id="detail"><div class="detail-head"><div class="bible-line"><div id="crumb"></div><button class="bible-action" id="bible-term" aria-haspopup="dialog">＋ 바이블에 담기</button></div><h2 id="term"></h2><div id="english" lang="en"></div><p id="tagline" hidden></p><p id="definition"></p><section id="spec" aria-labelledby="spec-label" hidden><div class="spec-head"><h3 id="spec-label">기획서에 쓰는 한 줄</h3><button type="button" id="spec-copy">복사</button></div><p id="spec-text"></p><p id="spec-note" hidden>예시 수치입니다. 프로젝트에 맞게 조정하세요.</p></section><section id="mistake" hidden><h3>흔한 실수</h3><p id="mistake-text"></p></section><div id="term-situations" aria-label="이 용어를 쓰는 상황"></div><div id="term-games" aria-label="이 용어의 게임 적용 사례" hidden></div></div>
+<button type="button" id="depth-jump" hidden></button>
+<div id="tabs" class="tabs" aria-label="이 용어의 예시"></div>
+<section id="lab" aria-label="예시 재생"><div id="variant-bar" hidden><div id="motion-variants" role="group" aria-label="비교할 컬링 기법"></div><label><input type="checkbox" id="variant-ghost" checked> 제외한 대상도 표시</label></div><div id="stage"><canvas id="canvas" role="img" aria-label="용어 동작 비교 애니메이션"></canvas><div id="story" hidden></div></div>
+<div class="controls"><button id="play" aria-label="일시정지"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 3.25h2v9.5h-2zM9.25 3.25h2v9.5h-2z"/></svg></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="예시 재생 위치"><button id="speed" aria-label="재생 속도 변경">1×</button><button id="reset" aria-label="처음부터 재생"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.25 8a4.75 4.75 0 1 0 1.4-3.36"/><path d="M3.25 2.75v3h3"/></svg></button></div></section>
+<section id="movie" hidden><p id="clip-context" hidden></p><div id="clip-options"></div><video controls playsinline loop preload="metadata"></video><div id="clip-frames" role="group" aria-label="비교할 화면" hidden></div><img id="clip-image" alt="" hidden><p id="clip-note"></p><p id="clip-credit"><b id="clip-game"></b> · <span id="clip-by"></span> <a id="clip-source" target="_blank" rel="noreferrer">영상 출처 ↗</a> <span id="clip-sources"></span></p></section>
+<p id="motion-note" hidden></p>
+<section id="figure" hidden><div id="frame-buttons"></div><img id="engine-image" alt=""><p id="figure-note"></p><small>Godot Engine documentation contributors · <a id="figure-credit" target="_blank" rel="noreferrer">Godot 4.5 원문 ↗</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a></small></section>
+<section id="listening" hidden></section>
+<section id="exercise" hidden></section>
+<section id="contrast"><h3 id="question"></h3><div id="case-pair"></div><small id="case-source">도감용 가상 사례</small></section>
+<div id="reading"><h3>장면 읽기</h3><ol id="steps"></ol></div>
+<section id="depth-panel" aria-labelledby="depth-heading" hidden><h3 id="depth-heading" tabindex="-1">세부 개념</h3><div id="depth-topics"></div><details id="depth-references"><summary>더 읽을 자료</summary><ul></ul></details></section>
+<nav><button id="prev">← 이전 용어</button><a href="#query" id="back">목록으로 ↑</a><button id="next">다음 용어 →</button></nav>
+</article><aside aria-label="현재 조건의 용어"><div class="aside-head"><h2 id="list-heading">현재 목록</h2></div>
+<div id="count" aria-live="polite"></div><div id="list"></div></aside></div></section></main>
+<script src="catalog.js"></script>
+<script src="motion.js"></script>
+<script src="examples.js"></script>
+<script src="labs.js"></script>
+<script src="observation.js"></script>
+<script src="field-demos.js"></script>
+<script src="scenes-play.js"></script>
+<script src="scenes-systems.js"></script>
+<script src="scenes-lighting.js"></script>
+<script src="scenes-world.js"></script>
+<script src="references.js"></script>
+<script src="experiments.js"></script>
+<script src="situations.js"></script>
+<script src="footage.js"></script>
+<script src="previews.js"></script>
+<script src="depth-core.js"></script>
+<script src="depth-play.js"></script>
+<script src="depth-systems.js"></script>
+<script src="depth-world.js"></script>
+<script src="depth-motion-play.js"></script>
+<script src="depth-motion-systems.js"></script>
+<script src="depth-motion-world.js"></script>
+<script src="depth-films-play.js"></script>
+<script src="depth-films-systems.js"></script>
+<script src="depth-films-world.js"></script>
+<script src="culling.js"></script>
+<script src="term-scenes.js"></script>
+<script src="depth-ui.js"></script>
+<script src="game-cases.js"></script>
+<script src="cases-elden-ring.js"></script>
+<script src="cases-stellar-blade.js"></script>
+<script src="cases-overwatch.js"></script>
+<script src="cases-league-of-legends.js"></script>
+<script src="cases-slay-the-spire-2.js"></script>
+<script src="cases-papers-please.js"></script>
+<script src="cases-baba-is-you.js"></script>
+<script src="cases-mini-metro.js"></script>
+<script src="cases-overcooked.js"></script>
+<script src="cases-celeste.js"></script>
+<script src="cases-return-of-the-obra-dinn.js"></script>
+<script src="cases-stardew-valley.js"></script>
+<script src="cases-superhot.js"></script>
+<script src="cases-the-stanley-parable.js"></script>
+<script src="compare.js"></script>
+<script src="search.js"></script>
+<script src="gameplay-basics.js"></script>
+<script src="graphics-basics.js"></script>
+<script src="connections.js"></script>
+<script src="guide-play.js"></script>
+<script src="guide-systems.js"></script>
+<script src="guide-world.js"></script>
+<script src="tuning.js"></script>
+<dialog id="bible" aria-labelledby="bible-title">
+  <div class="bible-heading"><h2 id="bible-title">게임 바이블</h2><button id="bible-close" aria-label="닫기" autofocus>×</button></div>
+  <div class="bible-body">
+    <div class="bible-row">
+      <select id="bible-project" aria-label="프로젝트 선택"></select>
+      <button id="bible-new">＋ 새 프로젝트</button><button id="bible-import">MD 불러오기</button>
+      <input type="file" id="bible-file" accept=".md,.markdown,text/markdown" hidden>
+    </div>
+    <div id="bible-context" hidden><div><strong id="bible-source"></strong><span id="bible-hint"></span></div><button id="bible-add">참고에 추가</button></div>
+    <div class="bible-grid" id="bible-fields"></div>
+  </div>
+  <div class="bible-footer"><div><div id="bible-status" role="status"></div><div>새 세션에서 읽으려면 프로젝트 폴더에 GAME_BIBLE.md로 저장하세요.</div><div id="bible-error" role="alert" hidden></div></div>
+    <button id="bible-export">MD 내보내기</button></div>
+</dialog>
+<script src="lessons/sources.js"></script>
+<script src="lessons/register.js"></script>
+<script src="lessons/motion.js"></script>
+<script src="lessons/19.js"></script>
+<script src="lessons/20.js"></script>
+<script src="lessons/21.js"></script>
+<script src="lessons/22.js"></script>
+<script src="lessons/23.js"></script>
+<script src="lessons/24.js"></script>
+<script src="lessons/25.js"></script>
+<script src="lessons/26.js"></script>
+<script src="lessons/27.js"></script>
+<script src="lessons/28.js"></script>
+<script src="lessons/29.js"></script>
+<script src="lessons/30.js"></script>
+<script src="lessons/31.js"></script>
+<script src="lessons/32.js"></script>
+<script src="lessons/33.js"></script>
+<script src="lessons/34.js"></script>
+<script src="lessons/35.js"></script>
+<script src="lessons/36.js"></script>
+<script src="lessons/37.js"></script>
+<script src="lessons/38.js"></script>
+<script src="lessons/39.js"></script>
+<script src="lessons/40.js"></script>
+<script src="lessons/labs.js"></script>
+<script src="bible.js"></script>
+<script src="app.js"></script>
+</body></html>
