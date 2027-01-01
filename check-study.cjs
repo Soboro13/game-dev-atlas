@@ -20,6 +20,13 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[__dirname,pat
       for(const t of terms){
         const id=t.key,check=(condition,label)=>{if(!condition)issues.push(id+' '+label)};
         check(t.motion&&t.study.test?.trim()&&t.study.decide?.trim(),'필수 자료');
+        check(t.clips.length||t.readings.length,'게임 사례 없음');
+        const proof=window.atlasEvidence?.[id];
+        if(proof){
+          check(proof.game?.trim()&&proof.note?.trim()&&proof.title?.trim()&&/^https?:\/\//.test(proof.url),'게임 근거');
+          check(['play','dev','sample','analysis'].includes(proof.basis),'게임 근거 유형');
+          if(proof.from||proof.image)check(t.clips.some(c=>c.note===proof.note),'게임 자료 참조');
+        }
         check(!sentenceQuery(t.ko)&&!sentenceQuery(t.en),'표제어 검색');
         const visited=new Set();
         for(let k=id;k;k=atlasStudy[k]?.before){
@@ -36,7 +43,9 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[__dirname,pat
         for(const other of others)pairs.add([id,other].sort().join('/'));
         for(const e of t.study.examples||[])if(e.from||e.image)check(t.clips.some(c=>c.note===e.note),'예시 '+e.from);
         if(t.readings.length){
+          check(find('motion-note').querySelector('.read-example')?.textContent.includes(t.readings[0].title),'도형에서 사례 이동');
           show('sources');
+          if(proof)check(find('sources').textContent.includes(proof.note),'사례 설명');
           const links=[...find('sources').querySelectorAll('a')];
           check(links.length===t.readings.length&&links.every(a=>/^https?:/.test(a.protocol)&&!a.textContent.includes('undefined')),'원문');
         }
@@ -59,7 +68,8 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[__dirname,pat
         }
       }
       const stats=list=>({terms:list.length,media:list.filter(t=>t.clips.length).length,video:list.filter(t=>t.clips.some(c=>!c.frames)).length,readingOnly:list.filter(t=>!t.clips.length&&t.readings.length).length,noCase:list.filter(t=>!t.clips.length&&!t.readings.length).length});
-      return {total:stats(terms),added:stats(terms.filter(t=>t.category>=18)),decisions:decisions.length,pairs:pairs.size,before:count(t=>t.study.before),labs:count(t=>t.exercise),issues};
+      for(const key in window.atlasEvidence)if(!termByKey.has(key))issues.push('없는 용어 '+key);
+      return {total:stats(terms),added:stats(terms.filter(t=>t.category>=18)),evidence:Object.keys(atlasEvidence).length,decisions:decisions.length,pairs:pairs.size,before:count(t=>t.study.before),labs:count(t=>t.exercise),issues};
     });
     console.log(JSON.stringify(counts));assert.equal(counts.decisions,counts.total.terms);assert.deepEqual(counts.issues,[]);
     await page.reload();

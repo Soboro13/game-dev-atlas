@@ -1,4 +1,7 @@
 const find = id => document.getElementById(id);
+// 동작의 결정적 순간을 카드와 동작 줄이기 모드에서 함께 쓴다.
+const keyPoses={'1-4':.51,'1-5':.47,'1-21':.5,'1-35':.51,'4-13':.25,'6-3':.36,'7-6':.98,'7-13':.19};
+function stillPoint(t){return keyPoses[t.key]??compareStill.get(t.en)??.57}
 
 const soundLabels=[
   ['왼쪽의 종','오른쪽의 종','같은 종을 HRTF로 왼쪽과 오른쪽에 배치했습니다. 헤드폰에서 좌우 위치를 비교하세요.'],
@@ -43,7 +46,12 @@ const gameAliases={
   'Control':'컨트롤','Half-Life: Alyx':'하프라이프 알릭스','Batman: Arkham City':'배트맨 아캄 시티',
   'Horizon Forbidden West: Burning Shores':'호라이즌 포비든 웨스트 버닝 쇼어스',
   'Counter-Strike 2':'카운터 스트라이크 2 카스','Sea of Thieves':'씨 오브 시브즈',
-  'The Witcher 3: Wild Hunt':'더 위쳐 3 와일드 헌트',"Luigi's Mansion 3":'루이지 맨션 3 루이지맨션'
+  'The Witcher 3: Wild Hunt':'더 위쳐 3 와일드 헌트',"Luigi's Mansion 3":'루이지 맨션 3 루이지맨션',
+  'Quake III Arena':'퀘이크 3 아레나','DOOM 3':'둠 3','Quake II RTX':'퀘이크 2 RTX','Half-Life 2':'하프라이프 2',
+  'Minecraft':'마인크래프트 마크','Mindustry':'민더스트리','SuperTuxKart':'슈퍼턱스카트',
+  'Cookie Cats':'쿠키 캣츠','Balatro':'발라트로','Overgrowth':'오버그로스','Hearthstone':'하스스톤',
+  'Team Fortress 2':'팀 포트리스 2 팀포2','Slay the Spire 2':'슬레이 더 스파이어 2 슬더스2',
+  'Street Fighter 6':'스트리트 파이터 6 스파6','osu!':'오스','osu! (lazer)':'오스 레이저'
 };
 function gameSearchName(clip){
   const name=(clip.game+' '+(clip.english||'')+' '+(gameAliases[clip.game]||'')).toLowerCase();
@@ -339,7 +347,7 @@ function show(id,clipIndex=null){
   window.atlasLayout?.sync();
 }
 function displayMode(id,clipIndex){
-  cancelAnimationFrame(frame);video.pause();stopAudio();mode=id;progress=reduced?compareStill.get(selected.en)||0:0;endHold=0;last=null;playing=!reduced;
+  cancelAnimationFrame(frame);video.pause();stopAudio();mode=id;progress=reduced?stillPoint(selected):0;endHold=0;last=null;playing=!reduced;
   find('lab').hidden=id!=='motion'&&id!=='story';find('movie').hidden=id!=='video';
   find('figure').hidden=id!=='figure';find('listening').hidden=id!=='sound';
   find('exercise').hidden=id!=='exercise';
@@ -347,7 +355,19 @@ function displayMode(id,clipIndex){
   find('reading').hidden=id!=='story';find('contrast').hidden=id!=='case';
   find('lab').querySelector('.controls').hidden=id!=='motion';
   find('motion-note').hidden=id!=='motion';find('motion-note').textContent=motionNotes.get(selected.en)||'';
-  if(id==='motion')canvas.setAttribute('aria-label',selected.ko+' 도형 애니메이션. '+find('motion-note').textContent);
+  if(id==='motion'){
+    const note=find('motion-note'),ref=selected.readings[0];
+    canvas.setAttribute('aria-label',selected.ko+' 도형 애니메이션. '+note.textContent);
+    if(ref){
+      const jump=element('button',ref.game+' · '+ref.title+' →');
+      jump.className='read-example';
+      jump.onclick=()=>{
+        const tab=find('tabs').querySelector('[data-mode="sources"]');
+        tab.click();tab.focus({preventScroll:true});tab.scrollIntoView({block:'nearest'});
+      };
+      note.append(jump);
+    }
+  }
   canvas.hidden=id!=='motion';find('story').hidden=id!=='story';
   syncVariants();
   [...find('tabs').children].forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.mode===id));

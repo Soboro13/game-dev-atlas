@@ -15,7 +15,13 @@
 
 ## 자료 안내
 
-‘사례·원문’ 탭에는 게임 개발자 글, 게임 가이드, 엔진 문서, 커뮤니티 자료 등이 있습니다. 800개 용어 중 318개에는 영상이나 그림을 연결했고, 308개는 외부 자료를 연결했습니다. 나머지 174개에도 도형 시연과 조건 비교가 있습니다. 게임별 대표 사례 228건은 별도 메뉴에서 볼 수 있습니다.
+800개 용어 모두 도형 시연과 사례 자료가 있습니다. 325개는 도감 안에서 영상이나 그림을 볼 수 있고, 나머지 475개에는 도형과 함께 읽을 수 있는 원문이 있습니다. 카드의 **사례 원문**을 누르거나 도형 아래의 게임 이름을 누르면 관찰 지점과 출처를 확인할 수 있습니다. 게임별 대표 사례 228건은 별도 메뉴에서 볼 수 있습니다.
+
+- [단차 오르기](https://soboro13.github.io/game-dev-atlas/#1-17?m=sources)에서 Quake III Arena가 낮은 턱을 넘는 코드를 확인해 보세요.
+- [텍스처 필터링](https://soboro13.github.io/game-dev-atlas/#18-2?m=video)에서 Mass Effect 3의 길바닥을 비교한 뒤, 사례 원문에서 Minecraft의 설정을 살펴보세요.
+- [죄수의 딜레마](https://soboro13.github.io/game-dev-atlas/#26-12?m=motion)에서 한 명만 쉴 때와 두 명이 모두 쉴 때 점수가 어떻게 변하는지 비교해 보세요.
+
+보강한 항목에는 게임 장면·규칙, 개발 자료, 사례 분석, 샘플 게임을 구분해 표시합니다. 실제 게임 규칙을 바탕으로 한 예시 계산과 개발 도구의 샘플은 해당 출시작의 내부 동작을 입증하지 않습니다.
 
 새 그림의 출처는 [Godot과 WaveFunctionCollapse 자료 표기](media/study/o6/CREDITS.txt), [MIT 라이선스](media/study/o6/LICENSE-WFC.txt), [Nicky Case의 The Evolution of Trust](https://ncase.me/trust/)에서 확인할 수 있습니다.
 
