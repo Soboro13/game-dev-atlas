@@ -10,7 +10,7 @@ let stopActivePreview=null;
 function stopPreviews(){const stop=stopActivePreview;stopActivePreview=null;if(stop)stop()}
 function activatePreview(stop){if(stopActivePreview!==stop){stopPreviews();stopActivePreview=stop}}
 function preferredPreview(item){
-  const filter=find('format').value;
+  const filter=formatMode();
   if(filter)return filter;
   if(matchingTopic(item)?.demo)return 'motion';
   if(studyGuide.readingMatch(item))return 'sources';
@@ -35,7 +35,11 @@ function previewCard(item,open,override=null){
     if(clip.frames){
       const img=new Image();let index=0;
       function display(){const frame=clip.frames[index];img.src=frame.asset;img.alt=clip.game+' · '+item.ko+' · '+frame.title}
-      display();stage.append(img);
+      display();
+      const link=element('a','');link.className='still-preview';
+      link.href='#'+item.key+'?m=video&clip='+preferredClipIndex(item);
+      link.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open(item,'video');find('clip-frames').children[index]?.click()};
+      link.append(img);stage.append(link);
       if(clip.frames.length>1)stage.append(previewButton('다음 화면 →',item.ko+' 다음 비교 화면',()=>{
         index=(index+1)%clip.frames.length;display();showObservation();
       }));

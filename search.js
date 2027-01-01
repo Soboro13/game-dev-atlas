@@ -43,6 +43,7 @@ function indexTerm(item){
   item.names=[item.ko,item.en,...item.aliases].map(foldName);
 }
 function clipType(clip){
+  if(clip.visualKind==='debug'&&clip.frames)return '개발 화면';
   if(clip.frames)return clip.frames.length>1?'화면 비교':'스크린샷';
   if(clip.kind?.includes('시연'))return '기술 시연';
   if(clip.kind?.includes('비교'))return '화면 비교';

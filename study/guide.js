@@ -55,6 +55,14 @@ const studyGuide=(()=>{
     featured.forEach(row=>pair(...row));
     // 출처는 원래 순번으로 고정한다. 재사용한 영상을 다시 참조하지 않는다.
     const originals=new Map(terms.map(t=>[t.key,[...t.clips]]));
+    const media=new Map();
+    for(const clips of originals.values())for(const clip of clips){
+      media.set(clip.asset,clip);
+      for(const frame of clip.frames||[])if(!media.has(frame.asset))media.set(frame.asset,{...clip,asset:frame.asset,poster:frame.asset,frames:[frame]});
+    }
+    for(const entry of Object.values(db))for(const ref of entry.examples||[]){
+      if(ref.image&&ref.url&&!media.has(ref.image))media.set(ref.image,{asset:ref.image,poster:ref.image,frames:[{asset:ref.image,title:ref.title}],by:ref.title,source:ref.url});
+    }
     const limits={
       'ow-fp-ana-ik.mp4':'손을 총에 고정한 예시입니다. 발을 지면에 맞추는 과정은 도형에서 비교하세요.',
       'toem-camera.mp4':'사진을 찍는 과정이 플레이의 일부입니다. 마리오의 포토 모드처럼 시간이 멈추는지는 이 장면으로 판단할 수 없습니다.',
@@ -93,6 +101,18 @@ const studyGuide=(()=>{
         }
         if(!example||item.clips.some(x=>x.asset===example.asset))continue;
         item.clips.push(example);
+      }
+      const visual=window.atlasVisuals?.[k];
+      if(visual){
+        const {asset,image,game,title,by,url,note,kind}=visual;
+        const source=asset?media.get(asset):null;
+        const label={direct:'화면에서 확인',context:'원리 설명용 장면',debug:'개발 화면'}[kind];
+        if(!label||item.clips.length||(!source&&!(image&&url&&by))){
+          console.warn('자료 연결 실패',k,asset||image);
+        }else{
+          const base=source||{asset:image,poster:image,frames:[{asset:image,title}],source:url,by};
+          item.clips.push({...base,game,scene:title,note,termScene:true,visualKind:kind,visualLabel:label});
+        }
       }
       if(!item.video&&item.clips.length){item.video=item.clips[0];item.openExample=true}
       const extra=[...item.readings,...item.clips.slice(originals.get(k).length)];

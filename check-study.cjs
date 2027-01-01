@@ -20,7 +20,15 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[__dirname,pat
       for(const t of terms){
         const id=t.key,check=(condition,label)=>{if(!condition)issues.push(id+' '+label)};
         check(t.motion&&t.study.test?.trim()&&t.study.decide?.trim(),'필수 자료');
-        check(t.clips.length||t.readings.length,'게임 사례 없음');
+        check(t.clips.length,'게임 화면 없음');
+        const visual=window.atlasVisuals?.[id];
+        if(visual){
+          const clip=t.clips.find(c=>c.asset===(visual.image||visual.asset));
+          check(clip&&clip.game===visual.game&&clip.scene===visual.title&&clip.note===visual.note&&clip.visualKind===visual.kind,'화면 연결');
+          check(clip?.visualLabel&&visual.title?.trim()&&visual.note?.trim()&&visual.game?.trim(),'화면 설명');
+          check(clip?.caseHash||clip?.refs?.length||/^https?:\/\//.test(clip?.source),'화면 출처');
+          if(visual.image)check(clip?.frames?.[0]?.asset===visual.image&&visual.by?.trim()&&clip.source===visual.url,'스크린샷');
+        }
         const proof=window.atlasEvidence?.[id];
         if(proof){
           check(proof.game?.trim()&&proof.note?.trim()&&proof.title?.trim()&&/^https?:\/\//.test(proof.url),'게임 근거');
@@ -69,6 +77,7 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[__dirname,pat
       }
       const stats=list=>({terms:list.length,media:list.filter(t=>t.clips.length).length,video:list.filter(t=>t.clips.some(c=>!c.frames)).length,readingOnly:list.filter(t=>!t.clips.length&&t.readings.length).length,noCase:list.filter(t=>!t.clips.length&&!t.readings.length).length});
       for(const key in window.atlasEvidence)if(!termByKey.has(key))issues.push('없는 용어 '+key);
+      for(const key in window.atlasVisuals)if(!termByKey.has(key))issues.push('화면의 용어 누락 '+key);
       return {total:stats(terms),added:stats(terms.filter(t=>t.category>=18)),evidence:Object.keys(atlasEvidence).length,decisions:decisions.length,pairs:pairs.size,before:count(t=>t.study.before),labs:count(t=>t.exercise),issues};
     });
     console.log(JSON.stringify(counts));assert.equal(counts.decisions,counts.total.terms);assert.deepEqual(counts.issues,[]);

@@ -95,7 +95,7 @@ for(const [i,group] of catalog.entries()){
   const option=element('option',group.ko);option.value=i;find('category').append(option);
 }
 find('summary').textContent=terms.length+'개 용어 · '+atlasSituations.length+'가지 작업 상황';
-for(const [value,label] of [['sources','사례·참고 원문'],['figure','엔진 자료'],['sound','소리 비교'],['exercise','직접 실험'],['case','조건 비교']]){
+for(const [value,label] of [['film','재생 가능한 영상'],['still','스크린샷'],['sources','사례·참고 원문'],['figure','엔진 자료'],['sound','소리 비교'],['exercise','직접 실험'],['case','조건 비교']]){
   const o=element('option',label);o.value=value;find('format').append(o);
 }
 function stopAudio(){document.querySelectorAll('#listening audio').forEach(a=>a.pause());}
@@ -164,6 +164,7 @@ function matchingTerms(){
   const candidates=keys?[...keys].map(key=>termByKey.get(key)):terms;
   const filtered=candidates.filter(item=>(cat===''||item.category===Number(cat))&&
     (type!=='motion'||item.motion)&&(type!=='sound'||item.sound)&&(type!=='exercise'||item.exercise)&&
+    (!isMediaFilter(type)||item.clips.some(c=>matchesMedia(c,type)))&&
     (type!=='sources'||item.readings.length)&&words.every(word=>hasWord(item.searchText,word))&&
     (type!=='video'&&type!=='figure'||availableExample(item,type,matchingTopic(item))));
   if(words.length){
@@ -294,7 +295,7 @@ function select(item,scroll,push=false,preferredMode=null,variant=null,clip=null
     const on=btn.dataset.key===item.key;btn.classList.toggle('active',on);if(on)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
     if(on){const box=find('list'),offset=btn.getBoundingClientRect().top-box.getBoundingClientRect().top;if(offset<0||offset+btn.offsetHeight>box.clientHeight)box.scrollTop+=offset}
   });
-  const requested=preferredMode||find('format').value||(match?.demo?'motion':studyGuide.readingMatch(item)?'sources':item.openExample?'video':'');
+  const requested=preferredMode||formatMode()||(match?.demo?'motion':studyGuide.readingMatch(item)?'sources':item.openExample?'video':'');
   const clipIndex=clip!==null&&Number.isInteger(+clip)&&(item.clips[+clip]||(+clip===-1&&activeVariant&&!activeVariant.film))?+clip:null;
   show(choices.some(([key])=>key===requested)?requested:choices[0][0],clipIndex);
   storeRoute(push);
@@ -415,14 +416,24 @@ find('seek').oninput=e=>{progress=+e.target.value/1000;endHold=0;run(false)};
 find('speed').onclick=()=>{speed=speed===1?.5:speed===.5?2:1;find('speed').textContent=speed+'×'};
 find('prev').onclick=()=>select(filtered[filtered.indexOf(selected)-1],false);
 find('next').onclick=()=>{if(filtered.length===1)find('list').children[1]?.click();else select(filtered[filtered.indexOf(selected)+1],false)};
+function isMediaFilter(type){return type==='film'||type==='still'}
+function matchesMedia(clip,type){return !isMediaFilter(type)||Boolean(clip.frames)===(type==='still')}
+function formatMode(){const type=find('format').value;return isMediaFilter(type)?'video':type}
 function preferredClipIndex(item){
+  const type=find('format').value;
+  const first=Math.max(0,item.clips.findIndex(c=>matchesMedia(c,type)));
   const query=find('query').value.toLowerCase().trim();
-  if(item.key==='3-6'&&(!query||item.names.includes(foldName(query))))return Math.max(0,item.clips.findIndex(c=>c.game==='Factorio'));
-  if(!query)return 0;
+  if(item.key==='3-6'&&(!query||item.names.includes(foldName(query)))){
+    const factorio=item.clips.findIndex(c=>c.game==='Factorio'&&matchesMedia(c,type));
+    if(factorio!==-1)return factorio;
+  }
+  if(!query)return first;
   const words=queryWords(query);
   const topicAsset=matchingTopic(item)?.film;
-  let best=Math.max(0,item.clips.findIndex(clip=>clip.asset===topicAsset)),bestScore=0;
+  let best=item.clips.findIndex(clip=>clip.asset===topicAsset&&matchesMedia(clip,type)),bestScore=0;
+  if(best<0)best=first;
   item.clips.forEach((clip,index)=>{
+    if(!matchesMedia(clip,type))return;
     const title=gameSearchName(clip);
     const exact=[clip.game,clip.english].some(name=>name&&foldName(words.join(' ')).includes(foldName(name)));
     const score=words.reduce((total,word)=>total+word.length*(hasWord(title,word)?3:hasWord(clip.search,word)?1:0),exact?100:0);
@@ -467,7 +478,11 @@ function renderClip(index){
       activeVariant=paired;
       for(const section of find('depth-topics').querySelectorAll('[data-variant]'))section.open=section.dataset.variant===paired.demo;
     }
-    video.setAttribute('aria-label',clip.game+' · '+selected.ko);find('clip-note').textContent=clip.note;
+    video.setAttribute('aria-label',clip.game+' · '+selected.ko);
+    const note=find('clip-note');
+    note.replaceChildren();
+    if(clip.visualLabel)note.append(element('strong',clip.visualLabel),' ');
+    note.append(clip.note);
     find('clip-game').textContent=[clip.game,clip.scene].filter(Boolean).join(' · ');find('clip-by').textContent=[clip.kind,clip.by].filter(Boolean).join(' · ');
     const link=find('clip-source');link.hidden=!clip.source;
     if(clip.source){link.href=clip.source;link.textContent='자료 출처 ↗';link.title=clip.refs?.find(r=>r.url===clip.source)?.label||clip.by}
